@@ -14,5 +14,6 @@ export interface product {
 
 export interface currProduct {
     id: string,
-    quantity: number
+    quantity: number,
+    deliveryoption: number
 } 

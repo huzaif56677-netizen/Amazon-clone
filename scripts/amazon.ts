@@ -1,5 +1,5 @@
 import { products } from "../data/products.js";
-import { currProductArray, saveCart } from "../data/cart.js";
+import { currProductArray, getCartCount, saveCart } from "../data/cart.js";
 import type { product } from "../types/cart.js";
 import type { currProduct } from "../types/cart.js";
 const productsGrid: HTMLDivElement = document.querySelector(".products-grid")!;
@@ -7,8 +7,8 @@ const productsGrid: HTMLDivElement = document.querySelector(".products-grid")!;
 
 productsGrid.innerHTML = '';
 products.forEach((eachproduct: product) => {
-    const productId: string = eachproduct.id;
-    productsGrid.innerHTML += `<div class="product-container" data-product-id = ${productId}>
+  const productId: string = eachproduct.id;
+  productsGrid.innerHTML += `<div class="product-container" data-product-id = ${productId}>
           <div class="product-image-container">
             <img class="product-image"
               src="${eachproduct.image}">
@@ -27,7 +27,7 @@ products.forEach((eachproduct: product) => {
           </div>
 
           <div class="product-price">
-            $${Math.round(eachproduct.priceCents / 100)}
+            $${Number((eachproduct.priceCents / 100).toFixed(2))}
           </div>
 
           <div class="product-quantity-container">
@@ -59,69 +59,53 @@ products.forEach((eachproduct: product) => {
     `
 });
 
-// const addToCartBtns: NodeListOf<HTMLButtonElement> = document.querySelectorAll(".add-to-cart-button")!;
-
-
-
-
-// addToCartBtns.forEach(btn => {
-//     btn.addEventListener("click", () => {
-//         addToCart(btn);
-//     })
-// });
-
-
+document.querySelector(".cart-quantity")!.textContent = String(getCartCount());
 
 productsGrid.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement;
-    addToCart(target);
-
-
-
+  const target = event.target as HTMLElement;
+  addToCart(target);
 })
 
 function addToCart(target: HTMLElement) {
-    const addToCartBtn = target.closest(".add-to-cart-button");
-    let cartquantity: number = Number(document.querySelector(".cart-quantity")!.textContent);
-    const productDiv: HTMLElement = addToCartBtn?.closest(".product-container")!;
+  const addToCartBtn = target.closest(".add-to-cart-button");
+  let cartquantity: number = Number(document.querySelector(".cart-quantity")!.textContent);
+  const productDiv: HTMLElement = addToCartBtn?.closest(".product-container")!;
 
 
-    if (productDiv) {
-        const addedToCartDiv: HTMLDivElement = productDiv.querySelector(".added-to-cart")!;
-        displayAddedToCart(addedToCartDiv);
-        const productId = productDiv.dataset.productId!;
-        const product: currProduct = {
-            id: productId,
-            quantity: 1
-        }
-        const pid = currProductArray.find((p) => {
-            return p.id === productId
-        })
-        if (pid) {
-            pid.quantity++;
-        }
-        else {
-            currProductArray.push(product);
-        }
-        saveCart();
 
-        cartquantity++;
-
-
-        document.querySelector(".cart-quantity")!.textContent = String(cartquantity);
-
-
+  if (productDiv) {
+    const addedToCartDiv = productDiv.querySelector<HTMLDivElement>(".added-to-cart")!;
+    displayAddedToCart(addedToCartDiv);
+    const productId = productDiv.dataset.productId!;
+    const selectedQuantity: number = Number(productDiv.querySelector("select")!.value);
+    const product: currProduct = {
+      id: productId,
+      quantity: selectedQuantity,
+      deliveryoption: 0
     }
+    const pid = currProductArray.find((p) => {
+      return p.id === productId
+    })
+    if (pid) {
+      pid.quantity += selectedQuantity;
+    }
+    else {
+      currProductArray.push(product);
+    }
+    saveCart();
+    cartquantity++;
+    document.querySelector(".cart-quantity")!.textContent = String(getCartCount());
+  }
 
 }
 
 function displayAddedToCart(addedToCartDiv: HTMLDivElement) {
-    let timeoutId;
-    addedToCartDiv.style.opacity = "1";
-    if (timeoutId) {
-        clearTimeout(timeoutId);
-    }
-    timeoutId = setTimeout(() => {
-        addedToCartDiv.style.opacity = "0";
-    }, 2000);
+  let timeoutId;
+  addedToCartDiv.style.opacity = "1";
+  if (timeoutId) {
+    clearTimeout(timeoutId);
+  }
+  timeoutId = setTimeout(() => {
+    addedToCartDiv.style.opacity = "0";
+  }, 2000);
 }
